@@ -20,6 +20,66 @@ test('RequestModel initial state has pending false and error null', t => {
     t.equal(model.state.value.error, null, 'error should be null')
 })
 
+test('RequestModel.start sets pending and clears error', t => {
+    t.plan(2)
+    const model = new RequestModel<string>()
+    model.error(new Error('previous error'))
+    model.start()
+    t.equal(model.state.value.pending, true, 'pending should be true')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
+test('RequestModel.start preserves existing data', t => {
+    t.plan(2)
+    const model = new RequestModel<string>('existing data')
+    model.start()
+    t.equal(model.state.value.pending, true, 'pending should be true')
+    t.equal(model.state.value.data, 'existing data', 'data preserved')
+})
+
+test('RequestModel.resolve stores data and clears pending and error', t => {
+    t.plan(3)
+    const model = new RequestModel<string>()
+    model.start()
+    model.resolve('response data')
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, 'response data', 'data should be set')
+    t.equal(model.state.value.error, null, 'error should be null')
+})
+
+test('RequestModel.resolve clears a previous error', t => {
+    t.plan(2)
+    const model = new RequestModel<string>()
+    model.error(new Error('previous error'))
+    model.resolve('success data')
+    t.equal(model.state.value.data, 'success data', 'data should be set')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
+test('RequestModel.error stores error and clears pending and data', t => {
+    t.plan(3)
+    const model = new RequestModel<string>('some data')
+    model.start()
+    const err = new Error('request failed')
+    model.error(err)
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, null, 'data should be null')
+    t.equal(model.state.value.error, err, 'error should be set')
+})
+
+test('RequestModel retry: error -> start -> resolve', t => {
+    t.plan(4)
+    const model = new RequestModel<string>()
+    model.start()
+    model.error(new Error('first failure'))
+    t.ok(model.state.value.error, 'should have error from first attempt')
+    model.start()
+    t.equal(model.state.value.error, null, 'error cleared by start')
+    model.resolve('success')
+    t.equal(model.state.value.data, 'success', 'should have success data')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
 test('RequestModel preserves falsy initial data', t => {
     t.plan(6)
     t.equal(new RequestModel<number>(0).state.value.data, 0,
