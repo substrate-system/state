@@ -19,6 +19,7 @@ Helpful pieces for application state.
 - [Example](#example)
   * [`RequestFor`](#requestfor)
   * [With Signals](#with-signals)
+  * [RequestModel](#requestmodel)
 - [Modules](#modules)
   * [ESM](#esm)
   * [Common JS](#common-js)
@@ -85,6 +86,34 @@ clears any previous error and keeps the current data.
 > **Breaking change:** `RequestState.set` was renamed to
 > `RequestState.resolve`. There is no `set` alias — update any calls to
 > `set` to use `resolve`.
+
+### RequestModel
+
+For a self-contained request state you can instantiate and reuse, import
+`RequestModel` from `@substrate-system/state/model`. Each model instance
+owns a single read-only `state` signal and exposes `start`, `resolve`, and
+`error` actions.
+
+```ts
+import { RequestModel } from '@substrate-system/state/model'
+
+const userRequest = new RequestModel<string>()
+
+userRequest.start()
+// userRequest.state.value -> { pending: true, data: null, error: null }
+
+userRequest.resolve('abc')
+// userRequest.state.value -> { pending: false, data: 'abc', error: null }
+
+userRequest.error(new Error('oops'))
+// userRequest.state.value -> { pending: false, data: null, error: Error }
+```
+
+The `state` signal is read-only; drive it with `start`, `resolve`, and
+`error`. Two model instances are independent — changing one does not affect
+the other. Initial data follows the same rules as `RequestState`: `0`,
+`false`, and `''` are preserved, while omitted, `undefined`, or `null`
+initial data becomes `null`.
 
 ## Modules
 
