@@ -3,6 +3,7 @@ import { signal } from '@preact/signals'
 import { RequestState, type RequestFor } from '../src/index.js'
 
 test('RequestState creates initial state with null data', t => {
+    t.plan(3)
     const state = RequestState<string>()
     t.equal(state.pending, false, 'pending should be false')
     t.equal(state.data, null, 'data should be null')
@@ -10,6 +11,7 @@ test('RequestState creates initial state with null data', t => {
 })
 
 test('RequestState creates initial state with provided data', t => {
+    t.plan(3)
     const initialData = { id: 1, name: 'test' }
     const state = RequestState<typeof initialData>(initialData)
     t.equal(state.pending, false, 'pending should be false')
@@ -18,6 +20,7 @@ test('RequestState creates initial state with provided data', t => {
 })
 
 test('RequestState.start sets pending to true', t => {
+    t.plan(3)
     const req = signal(RequestState<string>())
     RequestState.start(req)
     t.equal(req.value.pending, true, 'pending should be true after start')
@@ -26,6 +29,7 @@ test('RequestState.start sets pending to true', t => {
 })
 
 test('RequestState.start preserves existing data', t => {
+    t.plan(2)
     const req = signal(RequestState<string>('existing data'))
     RequestState.start(req)
     t.equal(req.value.pending, true, 'pending should be true')
@@ -33,6 +37,7 @@ test('RequestState.start preserves existing data', t => {
 })
 
 test('RequestState.start clears a previous error', t => {
+    t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.error(req, new Error('Previous error'))
     RequestState.start(req)
@@ -41,6 +46,7 @@ test('RequestState.start clears a previous error', t => {
 })
 
 test('RequestState.error sets error on the request', t => {
+    t.plan(1)
     const req = signal(RequestState<string>())
     const testError = new Error('Test error')
     RequestState.error(req, testError)
@@ -48,6 +54,7 @@ test('RequestState.error sets error on the request', t => {
 })
 
 test('RequestState.error', t => {
+    t.plan(3)
     const req = signal(RequestState<string>('some data'))
     RequestState.start(req)
     const testError = new Error('Request failed')
@@ -58,6 +65,7 @@ test('RequestState.error', t => {
 })
 
 test('RequestState.set updates data and clears error', t => {
+    t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.set(req, 'new data')
     t.equal(req.value.data, 'new data', 'data should be updated')
@@ -65,6 +73,7 @@ test('RequestState.set updates data and clears error', t => {
 })
 
 test('RequestState.set clears previous error', t => {
+    t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.error(req, new Error('Previous error'))
     RequestState.set(req, 'success data')
@@ -73,6 +82,7 @@ test('RequestState.set clears previous error', t => {
 })
 
 test('RequestState.set', t => {
+    t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.start(req)
     RequestState.set(req, 'response data')
@@ -81,6 +91,7 @@ test('RequestState.set', t => {
 })
 
 test('Complete request lifecycle: start -> set', t => {
+    t.plan(6)
     const req = signal(RequestState<{ id: number }>())
 
     // Initial state
@@ -99,6 +110,7 @@ test('Complete request lifecycle: start -> set', t => {
 })
 
 test('Complete request lifecycle: start -> error', t => {
+    t.plan(3)
     const req = signal(RequestState<string>())
 
     // Start request
@@ -113,6 +125,7 @@ test('Complete request lifecycle: start -> error', t => {
 })
 
 test('Retry scenario: error -> start -> set', t => {
+    t.plan(4)
     const req = signal(RequestState<string>())
 
     // First attempt fails
@@ -131,6 +144,7 @@ test('Retry scenario: error -> start -> set', t => {
 })
 
 test('Works with custom error types', t => {
+    t.plan(2)
     interface CustomError {
         statusCode: number
         message: string
@@ -150,6 +164,7 @@ test('Works with custom error types', t => {
 })
 
 test('Works with complex data types', t => {
+    t.plan(1)
     interface User {
         id: number
         name: string
@@ -174,6 +189,7 @@ test('Works with complex data types', t => {
 })
 
 test('Multiple sequential updates', t => {
+    t.plan(3)
     const req = signal(RequestState<number>())
 
     RequestState.set(req, 1)
@@ -187,6 +203,7 @@ test('Multiple sequential updates', t => {
 })
 
 test('Signal reactivity triggers on state changes', t => {
+    t.plan(5)
     const req = signal(RequestState<string>())
     let callCount = 0
     const lastValues: RequestFor<string, Error>[] = []
