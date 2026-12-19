@@ -80,6 +80,34 @@ test('RequestModel retry: error -> start -> resolve', t => {
     t.equal(model.state.value.error, null, 'error should be cleared')
 })
 
+test('RequestModel state subscribers observe transitions', t => {
+    t.plan(5)
+    const model = new RequestModel<string>()
+    const seen = []
+    model.state.subscribe(v => seen.push(v))
+    t.equal(seen.length, 1, 'subscriber fires on subscribe')
+    model.start()
+    t.equal(seen[1].pending, true, 'observes start')
+    model.resolve('data')
+    t.equal(seen[2].data, 'data', 'observes resolve')
+    model.error(new Error('boom'))
+    t.equal(seen[3].error.message, 'boom', 'observes error')
+    model.start()
+    t.equal(seen[4].pending, true, 'observes retry start')
+})
+
+test('RequestModel instances are independent', t => {
+    t.plan(4)
+    const a = new RequestModel<string>()
+    const b = new RequestModel<string>()
+    a.resolve('only in a')
+    t.equal(a.state.value.data, 'only in a', 'a has data')
+    t.equal(b.state.value.data, null, 'b unaffected')
+    b.resolve('only in b')
+    t.equal(a.state.value.data, 'only in a', 'a unchanged')
+    t.equal(b.state.value.data, 'only in b', 'b has data')
+})
+
 test('RequestModel preserves falsy initial data', t => {
     t.plan(6)
     t.equal(new RequestModel<number>(0).state.value.data, 0,
