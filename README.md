@@ -38,64 +38,53 @@ npm i -S @substrate-system/state
 
 ### `RequestFor`
 
-Model an HTTP request.
+`RequestState` creates the initial request state, and `RequestFor`
+describes its shape: `pending`, `data`, and `error`. Initial data may be
+any value — `0`, `false`, and `''` are preserved, while omitted,
+`undefined`, or `null` initial data becomes `null`.
 
 ```ts
-import { type HTTPError } from 'ky'
 import {
     type RequestFor,
     RequestState
 } from '@substrate-system/state'
 
-const { start, set, error } = RequestState
-
-const myRequest = ReqestState<string, HTTPError>(null)
+const myRequest = RequestState<string>()
 // { data: null, error: null, pending: false }
-
-start(myRequest)
-// { data: null, error: null, pending: true }
-
-set(myRequest, 'abc')
-// { data: 'abc', error: null, pending: false }
-
-error(myRequest, new Error('ok'))
-// { data: null, error: Error, pending: false }
-
-start(myRequest)
-// { data: null, error: null, pending: true }
 ```
-
-`set` and `error` always end the request (`pending: false`). `start`
-clears any previous error and keeps the current data.
 
 ### With Signals
 
-A good combination is [@preact/signals](https://preactjs.com/guide/v10/signals)
-plus this module.
+A good combination is [@preact/signals](https://preactjs.com/guide/v11/signals)
+plus this module. Wrap the state in a signal, then use `start`, `resolve`,
+and `error` to drive the request lifecycle.
 
 ```ts
-import { type HTTPError, ky } from 'ky'
 import { type Signal, signal } from '@preact/signals'
 import {
     type RequestFor,
     RequestState
 } from '@substrate-system/state'
-const { start, set, error } = RequestState
 
-const myRequestSignal:Signal<RequestFor<{
-    hello:string
-}>> = signal(RequestState(null))
+const myRequest:Signal<RequestFor<string>> =
+    signal(RequestState<string>())
 
-try {
-    myRequestSignal.value = start(myRequestSignal)
-    const res = await ky.get('http://example.com')
-    myRequestSignal.value = set(myRequestSignal, { hello: 'world' })
-} catch (_err) {
-    const err = _err as HTTPError
-    myRequestSignal.value = error(myRequestSignal, err)
-}
+RequestState.start(myRequest)
+// { data: null, error: null, pending: true }
+
+RequestState.resolve(myRequest, 'abc')
+// { data: 'abc', error: null, pending: false }
+
+RequestState.error(myRequest, new Error('ok'))
+// { data: null, error: Error, pending: false }
 ```
 
+`resolve` and `error` always end the request (`pending: false`). `start`
+clears any previous error and keeps the current data.
+
+> **Breaking change:** `RequestState.set` was renamed to
+> `RequestState.resolve`. There is no `set` alias — update any calls to
+> `set` to use `resolve`.
 
 ## Modules
 
