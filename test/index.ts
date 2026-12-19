@@ -1,6 +1,16 @@
 import { test } from '@substrate-system/tapzero'
 import { signal } from '@preact/signals'
 import { RequestState, type RequestFor } from '../src/index.js'
+import { RequestModel } from '../src/model.js'
+
+test('RequestModel exposes state, start, resolve, and error', t => {
+    t.plan(4)
+    const model = new RequestModel()
+    t.equal(typeof model.state, 'object', 'state is a signal object')
+    t.equal(typeof model.start, 'function', 'start is a function')
+    t.equal(typeof model.resolve, 'function', 'resolve is a function')
+    t.equal(typeof model.error, 'function', 'error is a function')
+})
 
 test('RequestState creates initial state with null data', t => {
     t.plan(3)
