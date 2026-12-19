@@ -183,3 +183,28 @@ Effort: high. Agent exit: 1. Checked items: none.
 The agent left no notes.
 
 ---
+<!-- redeye:entry ticket=request-model:2 attempt=1 outcome=done -->
+## 2026-12-19 01:39 -- request-model/02 attempt 1 -- done
+
+Effort: high. Agent exit: 0. Checked items: none.
+
+### Agent notes
+# Notes: ticket 02-request-model
+
+## Completion
+
+- Baseline `npm test` passed: 93 tests.
+- TypeScript consumer probe imported `RequestModel` from
+  `@substrate-system/state/model`. It verified typed data and custom errors,
+  and used `@ts-expect-error` to confirm writes to `state.value`, invalid
+  `resolve` values, and invalid `error` values are rejected.
+- Package build generated `dist/model.d.ts`; its state is declared as a
+  `ReadonlySignal<RequestFor<T, E>>`.
+- ESM dynamic import and CommonJS require both resolved the `/model` path.
+- README already shows the actual model API and documents the breaking
+  `RequestState.set` to `RequestState.resolve` rename. No documentation edit
+  was needed.
+
+The temporary TypeScript probe was removed after successful verification.
+
+---
