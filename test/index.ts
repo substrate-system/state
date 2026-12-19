@@ -19,6 +19,17 @@ test('RequestState creates initial state with provided data', t => {
     t.equal(state.error, null, 'error should be null')
 })
 
+test('RequestState preserves falsy initial data', t => {
+    t.plan(6)
+    t.equal(RequestState<number>(0).data, 0, 'zero is preserved')
+    t.equal(RequestState<boolean>(false).data, false, 'false is preserved')
+    t.equal(RequestState<string>('').data, '', 'empty string is preserved')
+    t.equal(RequestState<string>().data, null, 'omitted data is null')
+    t.equal(RequestState<string>(undefined).data, null,
+        'undefined data is null')
+    t.equal(RequestState<string | null>(null).data, null, 'null data is null')
+})
+
 test('RequestState.start sets pending to true', t => {
     t.plan(3)
     const req = signal(RequestState<string>())

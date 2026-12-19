@@ -12,7 +12,8 @@ export type RequestFor<T, E=Error> = {
  * @returns {RequestFor<T, E>}
  */
 export function RequestState<T=any, E=Error> (init?:T):RequestFor<T, E> {
-    return { pending: false, data: init || null, error: null }
+    const data = (init === undefined || init === null) ? null : init
+    return { pending: false, data, error: null }
 }
 
 RequestState.start = function<T=any, E=HTTPError> (
