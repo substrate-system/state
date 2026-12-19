@@ -12,6 +12,30 @@ test('RequestModel exposes state, start, resolve, and error', t => {
     t.equal(typeof model.error, 'function', 'error is a function')
 })
 
+test('RequestModel initial state has pending false and error null', t => {
+    t.plan(3)
+    const model = new RequestModel<string>()
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, null, 'data should be null')
+    t.equal(model.state.value.error, null, 'error should be null')
+})
+
+test('RequestModel preserves falsy initial data', t => {
+    t.plan(6)
+    t.equal(new RequestModel<number>(0).state.value.data, 0,
+        'zero is preserved')
+    t.equal(new RequestModel<boolean>(false).state.value.data, false,
+        'false is preserved')
+    t.equal(new RequestModel<string>('').state.value.data, '',
+        'empty string is preserved')
+    t.equal(new RequestModel<string>().state.value.data, null,
+        'omitted data is null')
+    t.equal(new RequestModel<string>(undefined).state.value.data, null,
+        'undefined data is null')
+    t.equal(new RequestModel<string | null>(null).state.value.data, null,
+        'null data is null')
+})
+
 test('RequestState creates initial state with null data', t => {
     t.plan(3)
     const state = RequestState<string>()
