@@ -11,7 +11,7 @@ requests)
 `RequestFor`), `test/index.ts`, `package.json`, `README.md`, build and
 TypeScript verification as needed.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `RequestModel`, built with `createModel` from `@preact/signals`,
   exposes one read-only `state` signal and `start`, `resolve`, and `error`
