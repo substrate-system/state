@@ -75,33 +75,39 @@ test('RequestState.error', t => {
     t.equal(req.value.error, testError, 'error should be set')
 })
 
-test('RequestState.set updates data and clears error', t => {
+test('RequestState.set is not exposed', t => {
+    t.plan(2)
+    t.equal(typeof RequestState.set, 'undefined', 'set should be removed')
+    t.equal(typeof RequestState.resolve, 'function', 'resolve should exist')
+})
+
+test('RequestState.resolve updates data and clears error', t => {
     t.plan(2)
     const req = signal(RequestState<string>())
-    RequestState.set(req, 'new data')
+    RequestState.resolve(req, 'new data')
     t.equal(req.value.data, 'new data', 'data should be updated')
     t.equal(req.value.error, null, 'error should be null')
 })
 
-test('RequestState.set clears previous error', t => {
+test('RequestState.resolve clears previous error', t => {
     t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.error(req, new Error('Previous error'))
-    RequestState.set(req, 'success data')
+    RequestState.resolve(req, 'success data')
     t.equal(req.value.data, 'success data', 'data should be set')
     t.equal(req.value.error, null, 'error should be cleared')
 })
 
-test('RequestState.set', t => {
+test('RequestState.resolve', t => {
     t.plan(2)
     const req = signal(RequestState<string>())
     RequestState.start(req)
-    RequestState.set(req, 'response data')
+    RequestState.resolve(req, 'response data')
     t.equal(req.value.pending, false, 'pending should be false')
     t.equal(req.value.data, 'response data', 'data should be set')
 })
 
-test('Complete request lifecycle: start -> set', t => {
+test('Complete request lifecycle: start -> resolve', t => {
     t.plan(6)
     const req = signal(RequestState<{ id: number }>())
 
@@ -115,7 +121,7 @@ test('Complete request lifecycle: start -> set', t => {
     t.equal(req.value.pending, true, 'should be pending after start')
 
     // Set successful response
-    RequestState.set(req, { id: 123 })
+    RequestState.resolve(req, { id: 123 })
     t.deepEqual(req.value.data, { id: 123 }, 'should have response data')
     t.equal(req.value.error, null, 'should have no error')
 })
@@ -135,7 +141,7 @@ test('Complete request lifecycle: start -> error', t => {
     t.equal(req.value.data, null, 'should still have null data')
 })
 
-test('Retry scenario: error -> start -> set', t => {
+test('Retry scenario: error -> start -> resolve', t => {
     t.plan(4)
     const req = signal(RequestState<string>())
 
@@ -149,7 +155,7 @@ test('Retry scenario: error -> start -> set', t => {
     t.equal(req.value.error, null, 'error should be cleared by start')
 
     // Success
-    RequestState.set(req, 'success')
+    RequestState.resolve(req, 'success')
     t.equal(req.value.data, 'success', 'should have success data')
     t.equal(req.value.error, null, 'error should be cleared')
 })
@@ -195,7 +201,7 @@ test('Works with complex data types', t => {
         }
     }
 
-    RequestState.set(req, user)
+    RequestState.resolve(req, user)
     t.deepEqual(req.value.data, user, 'should handle complex nested objects')
 })
 
@@ -203,13 +209,13 @@ test('Multiple sequential updates', t => {
     t.plan(3)
     const req = signal(RequestState<number>())
 
-    RequestState.set(req, 1)
+    RequestState.resolve(req, 1)
     t.equal(req.value.data, 1, 'first update')
 
-    RequestState.set(req, 2)
+    RequestState.resolve(req, 2)
     t.equal(req.value.data, 2, 'second update')
 
-    RequestState.set(req, 3)
+    RequestState.resolve(req, 3)
     t.equal(req.value.data, 3, 'third update')
 })
 
@@ -233,8 +239,8 @@ test('Signal reactivity triggers on state changes', t => {
     t.equal(callCount, 2, 'should fire on start')
     t.equal(lastValues[1]?.pending, true, 'should reflect pending state')
 
-    RequestState.set(req, 'data')
-    t.equal(callCount, 3, 'should fire on set')
+    RequestState.resolve(req, 'data')
+    t.equal(callCount, 3, 'should fire on resolve')
     t.equal(lastValues[2]?.data, 'data', 'should reflect new data')
 
     unsubscribe()

@@ -29,7 +29,7 @@ RequestState.error = function<T=any, E=HTTPError> (
     req.value = { data: null, pending: false, error: err }
 }
 
-RequestState.set = function <T=any, E=HTTPError> (
+RequestState.resolve = function <T=any, E=HTTPError> (
     req:Signal<RequestFor<T, E>>,
     data:T
 ) {
