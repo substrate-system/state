@@ -213,6 +213,8 @@ test('Signal reactivity triggers on state changes', t => {
 })
 
 test('all done', () => {
-    // @ts-expect-error tests
-    window.testsFinished = true
+    if (window) {
+        // @ts-expect-error tests
+        window.testsFinished = true
+    }
 })
