@@ -13,17 +13,17 @@ TypeScript verification as needed.
 
 **Status:** ready-for-agent
 
-- [ ] `RequestModel`, built with `createModel` from `@preact/signals`,
+- [x] `RequestModel`, built with `createModel` from `@preact/signals`,
   exposes one read-only `state` signal and `start`, `resolve`, and `error`
   actions, with typed data and custom error support.
-- [ ] Initial state has pending false and error null; omitted, undefined,
+- [x] Initial state has pending false and error null; omitted, undefined,
   and null data become null, while `0`, `false`, and an empty string survive.
-- [ ] Starting preserves data and clears error; resolving stores data and
+- [x] Starting preserves data and clears error; resolving stores data and
   clears pending and error; failing stores error and clears pending and data.
-- [ ] Subscribers observe success, failure, and retry transitions, and
+- [x] Subscribers observe success, failure, and retry transitions, and
   changes to one model instance do not affect another.
 - [ ] TypeScript rejects writes through the public state signal and accepts
   correctly typed data and custom errors.
-- [ ] After building, the `/model` package import resolves in ESM and
+- [x] After building, the `/model` package import resolves in ESM and
   CommonJS, and its published declarations resolve for TypeScript consumers.
 - [ ] Usage documentation demonstrates the model's actual public API.
