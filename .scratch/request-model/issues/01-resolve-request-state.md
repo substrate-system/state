@@ -9,7 +9,7 @@ API retains its request lifecycle, with `set` removed as a breaking change.
 **Touches:** `src/index.ts` (`RequestState`, `RequestFor`), `test/index.ts`,
 `README.md`
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `RequestState` initializes omitted, undefined, and null data as null,
   while retaining `0`, `false`, and an empty string. Pending starts false and
