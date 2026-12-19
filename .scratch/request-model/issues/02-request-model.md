@@ -22,8 +22,8 @@ TypeScript verification as needed.
   clears pending and error; failing stores error and clears pending and data.
 - [x] Subscribers observe success, failure, and retry transitions, and
   changes to one model instance do not affect another.
-- [ ] TypeScript rejects writes through the public state signal and accepts
+- [x] TypeScript rejects writes through the public state signal and accepts
   correctly typed data and custom errors.
 - [x] After building, the `/model` package import resolves in ESM and
   CommonJS, and its published declarations resolve for TypeScript consumers.
-- [ ] Usage documentation demonstrates the model's actual public API.
+- [x] Usage documentation demonstrates the model's actual public API.

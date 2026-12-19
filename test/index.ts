@@ -1,6 +1,128 @@
 import { test } from '@substrate-system/tapzero'
 import { signal } from '@preact/signals'
 import { RequestState, type RequestFor } from '../src/index.js'
+import { RequestModel } from '../src/model.js'
+
+test('RequestModel exposes state, start, resolve, and error', t => {
+    t.plan(4)
+    const model = new RequestModel()
+    t.equal(typeof model.state, 'object', 'state is a signal object')
+    t.equal(typeof model.start, 'function', 'start is a function')
+    t.equal(typeof model.resolve, 'function', 'resolve is a function')
+    t.equal(typeof model.error, 'function', 'error is a function')
+})
+
+test('RequestModel initial state has pending false and error null', t => {
+    t.plan(3)
+    const model = new RequestModel<string>()
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, null, 'data should be null')
+    t.equal(model.state.value.error, null, 'error should be null')
+})
+
+test('RequestModel.start sets pending and clears error', t => {
+    t.plan(2)
+    const model = new RequestModel<string>()
+    model.error(new Error('previous error'))
+    model.start()
+    t.equal(model.state.value.pending, true, 'pending should be true')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
+test('RequestModel.start preserves existing data', t => {
+    t.plan(2)
+    const model = new RequestModel<string>('existing data')
+    model.start()
+    t.equal(model.state.value.pending, true, 'pending should be true')
+    t.equal(model.state.value.data, 'existing data', 'data preserved')
+})
+
+test('RequestModel.resolve stores data and clears pending and error', t => {
+    t.plan(3)
+    const model = new RequestModel<string>()
+    model.start()
+    model.resolve('response data')
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, 'response data', 'data should be set')
+    t.equal(model.state.value.error, null, 'error should be null')
+})
+
+test('RequestModel.resolve clears a previous error', t => {
+    t.plan(2)
+    const model = new RequestModel<string>()
+    model.error(new Error('previous error'))
+    model.resolve('success data')
+    t.equal(model.state.value.data, 'success data', 'data should be set')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
+test('RequestModel.error stores error and clears pending and data', t => {
+    t.plan(3)
+    const model = new RequestModel<string>('some data')
+    model.start()
+    const err = new Error('request failed')
+    model.error(err)
+    t.equal(model.state.value.pending, false, 'pending should be false')
+    t.equal(model.state.value.data, null, 'data should be null')
+    t.equal(model.state.value.error, err, 'error should be set')
+})
+
+test('RequestModel retry: error -> start -> resolve', t => {
+    t.plan(4)
+    const model = new RequestModel<string>()
+    model.start()
+    model.error(new Error('first failure'))
+    t.ok(model.state.value.error, 'should have error from first attempt')
+    model.start()
+    t.equal(model.state.value.error, null, 'error cleared by start')
+    model.resolve('success')
+    t.equal(model.state.value.data, 'success', 'should have success data')
+    t.equal(model.state.value.error, null, 'error should be cleared')
+})
+
+test('RequestModel state subscribers observe transitions', t => {
+    t.plan(5)
+    const model = new RequestModel<string>()
+    const seen = []
+    model.state.subscribe(v => seen.push(v))
+    t.equal(seen.length, 1, 'subscriber fires on subscribe')
+    model.start()
+    t.equal(seen[1].pending, true, 'observes start')
+    model.resolve('data')
+    t.equal(seen[2].data, 'data', 'observes resolve')
+    model.error(new Error('boom'))
+    t.equal(seen[3].error.message, 'boom', 'observes error')
+    model.start()
+    t.equal(seen[4].pending, true, 'observes retry start')
+})
+
+test('RequestModel instances are independent', t => {
+    t.plan(4)
+    const a = new RequestModel<string>()
+    const b = new RequestModel<string>()
+    a.resolve('only in a')
+    t.equal(a.state.value.data, 'only in a', 'a has data')
+    t.equal(b.state.value.data, null, 'b unaffected')
+    b.resolve('only in b')
+    t.equal(a.state.value.data, 'only in a', 'a unchanged')
+    t.equal(b.state.value.data, 'only in b', 'b has data')
+})
+
+test('RequestModel preserves falsy initial data', t => {
+    t.plan(6)
+    t.equal(new RequestModel<number>(0).state.value.data, 0,
+        'zero is preserved')
+    t.equal(new RequestModel<boolean>(false).state.value.data, false,
+        'false is preserved')
+    t.equal(new RequestModel<string>('').state.value.data, '',
+        'empty string is preserved')
+    t.equal(new RequestModel<string>().state.value.data, null,
+        'omitted data is null')
+    t.equal(new RequestModel<string>(undefined).state.value.data, null,
+        'undefined data is null')
+    t.equal(new RequestModel<string | null>(null).state.value.data, null,
+        'null data is null')
+})
 
 test('RequestState creates initial state with null data', t => {
     t.plan(3)
