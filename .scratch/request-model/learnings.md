@@ -159,3 +159,27 @@ Ticket 02 only: add the instantiable `RequestModel` (via `createModel` from
   README example output against the built module. Docs-only; no test.
 
 ---
+<!-- redeye:entry ticket=request-model:2 attempt=1 outcome=exit -->
+## 2026-12-19 01:33 -- request-model/02 attempt 1 -- failed (exit 1)
+
+Effort: high. Agent exit: 1. Checked items: none.
+
+The agent left no notes.
+
+---
+<!-- redeye:entry ticket=request-model:2 attempt=2 outcome=exit -->
+## 2026-12-19 01:34 -- request-model/02 attempt 2 -- failed (exit 1)
+
+Effort: high. Agent exit: 1. Checked items: none.
+
+The agent left no notes.
+
+---
+<!-- redeye:entry ticket=request-model:2 attempt=3 outcome=exit -->
+## 2026-12-19 01:35 -- request-model/02 attempt 3 -- failed (exit 1)
+
+Effort: high. Agent exit: 1. Checked items: none.
+
+The agent left no notes.
+
+---
